@@ -7,31 +7,51 @@ export function createNodes(
   height: number
 ): Node[] {
 
+
   return Array.from(
     {
       length: canvasConfig.nodeCount,
     },
-    () => ({
 
-      x: Math.random() * width,
+    () => {
 
-      y: Math.random() * height,
-
-
-      vx:
-        (Math.random() - 0.5) *
-        canvasConfig.speed,
+      const radius =
+        canvasConfig.node.radius;
 
 
-      vy:
-        (Math.random() - 0.5) *
-        canvasConfig.speed,
+      return {
+
+        x: Math.random() * width,
+
+        y: Math.random() * height,
 
 
-      radius:
-        canvasConfig.nodeRadius,
+        vx:
+          (Math.random() - 0.5) *
+          canvasConfig.speed,
 
-    })
+
+        vy:
+          (Math.random() - 0.5) *
+          canvasConfig.speed,
+
+
+        radius,
+
+        baseRadius: radius,
+
+
+        pulse:
+          Math.random() *
+          Math.PI,
+
+
+        energy:
+          Math.random(),
+
+      };
+
+    }
   );
 
 }

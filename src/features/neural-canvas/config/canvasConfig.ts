@@ -1,27 +1,44 @@
 export const canvasConfig = {
 
-  nodeCount: 120,
-
-  nodeRadius: 3,
+  nodeCount: 140,
 
   maxDistance: 150,
 
   speed: 0.35,
 
 
-  colors: {
-
-    nodes:
-      "#60A5FA",
+  background: "#020617",
 
 
-    lines:
-      "rgba(96,165,250,0.20)",
+  node: {
 
+    radius: 3,
 
-    glow:
-      "#3B82F6",
+    pulseSpeed: 0.03,
 
   },
+
+
+  mouse: {
+
+    radius: 180,
+
+    force: 0.015,
+
+  },
+
+
+  colors: {
+
+    nodes: "#60A5FA",
+
+    active: "#22D3EE",
+
+    glow: "#3B82F6",
+
+    lines: "rgba(96,165,250,0.18)",
+
+  },
+
 
 };

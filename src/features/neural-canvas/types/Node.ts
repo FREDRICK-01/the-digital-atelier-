@@ -10,4 +10,10 @@ export interface Node {
 
   radius: number;
 
+  baseRadius: number;
+
+  pulse: number;
+
+  energy: number;
+
 }

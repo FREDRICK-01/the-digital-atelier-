@@ -1,59 +1,120 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { createNodes } from "../utils/createNodes";
 import { animateNodes } from "../utils/animateNodes";
+import { drawNodes } from "../utils/drawNodes";
+import { drawConnections } from "../utils/drawConnections";
+import { handleMouse } from "../utils/handleMouse";
+
+import type { Mouse } from "../types/Mouse";
+import type { Node } from "../types/Node";
+
 import { canvasConfig } from "../config/canvasConfig";
+import { useCanvasResize } from "../hooks/useCanvasResize";
 
 
 function NeuralCanvas() {
 
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasRef =
+    useRef<HTMLCanvasElement>(null);
 
 
-  useEffect(() => {
-
-    const canvas = canvasRef.current;
-
-    if (!canvas) return;
+  const nodesRef =
+    useRef<Node[]>([]);
 
 
-    const context = canvas.getContext("2d");
-
-    if (!context) return;
-
-
-
-    const resizeCanvas = () => {
-
-      canvas.width = window.innerWidth;
-
-      canvas.height = window.innerHeight;
-
-    };
-
-
-    resizeCanvas();
+  const mouseRef =
+    useRef<Mouse>({
+      x:0,
+      y:0,
+      radius:
+        canvasConfig.mouse.radius
+    });
 
 
 
-    let nodes = createNodes(
-      canvas.width,
-      canvas.height
+  const [canvas, setCanvas] =
+    useState<HTMLCanvasElement | null>(null);
+
+
+
+  useEffect(()=>{
+
+    setCanvas(canvasRef.current);
+
+  },[]);
+
+
+
+  useCanvasResize(canvas);
+
+
+
+  useEffect(()=>{
+
+
+    const canvas =
+      canvasRef.current;
+
+
+    if(!canvas) return;
+
+
+
+    const context =
+      canvas.getContext("2d");
+
+
+    if(!context) return;
+
+
+
+    nodesRef.current =
+      createNodes(
+        canvas.width,
+        canvas.height
+      );
+
+
+
+    const mouse =
+      mouseRef.current;
+
+
+
+    const mouseMove =
+      (event:MouseEvent)=>{
+
+        handleMouse(
+          event,
+          mouse
+        );
+
+      };
+
+
+
+    window.addEventListener(
+      "mousemove",
+      mouseMove
     );
 
 
 
-    let animationFrameId: number;
+    let animationId:number;
 
 
 
-    const render = () => {
+    const render = ()=>{
 
 
       /*
-        Background
+        background
       */
-      context.fillStyle = "#020617";
+
+      context.fillStyle =
+        canvasConfig.background;
+
 
       context.fillRect(
         0,
@@ -64,9 +125,11 @@ function NeuralCanvas() {
 
 
 
-      /*
-        Move nodes
-      */
+      const nodes =
+        nodesRef.current;
+
+
+
       animateNodes(
         nodes,
         canvas.width,
@@ -75,122 +138,23 @@ function NeuralCanvas() {
 
 
 
-      /*
-        Draw connections
-      */
-      for (
-        let i = 0;
-        i < nodes.length;
-        i++
-      ) {
-
-        for (
-          let j = i + 1;
-          j < nodes.length;
-          j++
-        ) {
+      drawConnections(
+        context,
+        nodes
+      );
 
 
-          const dx =
-            nodes[i].x -
-            nodes[j].x;
-
-
-          const dy =
-            nodes[i].y -
-            nodes[j].y;
+      drawNodes(
+        context,
+        nodes
+      );
 
 
 
-          const distance =
-            Math.sqrt(
-              dx * dx +
-              dy * dy
-            );
-
-
-
-          if (
-            distance <
-            canvasConfig.maxDistance
-          ) {
-
-
-            context.beginPath();
-
-
-            context.moveTo(
-              nodes[i].x,
-              nodes[i].y
-            );
-
-
-            context.lineTo(
-              nodes[j].x,
-              nodes[j].y
-            );
-
-
-
-            context.strokeStyle =
-              canvasConfig.colors.lines;
-
-
-            context.lineWidth = 1;
-
-
-            context.stroke();
-
-          }
-
-        }
-
-      }
-
-
-
-      /*
-        Draw nodes
-      */
-      nodes.forEach((node) => {
-
-
-        context.beginPath();
-
-
-        context.arc(
-          node.x,
-          node.y,
-          node.radius,
-          0,
-          Math.PI * 2
+      animationId =
+        requestAnimationFrame(
+          render
         );
-
-
-
-        context.fillStyle =
-          canvasConfig.colors.nodes;
-
-
-
-        context.shadowBlur = 20;
-
-
-        context.shadowColor =
-          canvasConfig.colors.glow;
-
-
-
-        context.fill();
-
-
-
-      });
-
-
-
-      animationFrameId =
-        requestAnimationFrame(render);
 
 
     };
@@ -201,33 +165,24 @@ function NeuralCanvas() {
 
 
 
-    window.addEventListener(
-      "resize",
-      () => {
+    return ()=>{
 
-        resizeCanvas();
-
-
-        nodes = createNodes(
-          canvas.width,
-          canvas.height
-        );
-
-      }
-    );
-
-
-
-    return () => {
 
       cancelAnimationFrame(
-        animationFrameId
+        animationId
       );
+
+
+      window.removeEventListener(
+        "mousemove",
+        mouseMove
+      );
+
 
     };
 
 
-  }, []);
+  },[]);
 
 
 
@@ -236,8 +191,6 @@ function NeuralCanvas() {
     <canvas
 
       ref={canvasRef}
-
-      id="neural-canvas"
 
       className="
         fixed

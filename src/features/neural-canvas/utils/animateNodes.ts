@@ -7,11 +7,14 @@ export function animateNodes(
   height: number
 ) {
 
+
   nodes.forEach((node) => {
+
 
     node.x += node.vx;
 
     node.y += node.vy;
+
 
 
     if (
@@ -24,6 +27,7 @@ export function animateNodes(
     }
 
 
+
     if (
       node.y <= 0 ||
       node.y >= height
@@ -33,6 +37,11 @@ export function animateNodes(
 
     }
 
+
+    node.pulse += 0.03;
+
+
   });
+
 
 }
